@@ -12,12 +12,13 @@ drug-discovery relation extraction.
 
 import re
 import sqlite3
-
+from database import get_article_by_pmid
+import sys
 
 DATABASE = "pubmed.db"
 
 ARTICLE_ID = 614
-
+Test = False
 
 # ------------------------------------------------------------
 # Drug-discovery vocabulary
@@ -287,15 +288,18 @@ def print_candidate(candidate):
 # ------------------------------------------------------------
 
 def main():
-
-    article = get_article(
-        ARTICLE_ID
-    )
+    sys.stdout.reconfigure(encoding="utf-8")
+    pmid = input("Enter PMID: ").strip()
+    article = get_article_by_pmid(pmid)
+    if Test:
+        article = get_article(
+            ARTICLE_ID
+        )
 
     if article is None:
 
         print(
-            f"Article ID {ARTICLE_ID} "
+            f"Article ID {pmid} "
             "not found."
         )
 

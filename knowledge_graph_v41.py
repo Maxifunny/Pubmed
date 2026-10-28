@@ -26,7 +26,6 @@ activity measurements, e.g.:
 import sqlite3
 from typing import Optional
 
-
 DATABASE = "pubmed.db"
 
 
