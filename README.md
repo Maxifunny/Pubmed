@@ -64,6 +64,7 @@ NCBI services expect a contact e-mail in request headers, so if there is a valid
 | `get_env.py` | `.env` loader |
 | `knowledge_graph_v41.py` | Knowledge-graph schema |
 | `extract_candidates_v41.py` | Candidate-sentence extraction for relation mining |
+| `populate_kg_v41.py` | Rule-based population of entities, relations, assertions, and activities |
 
 ## Corpus Builder
 
@@ -157,6 +158,14 @@ python extract_candidates_v41.py
 ```
 
 Scans a selected article's full text for drug-discovery cue phrases and activity mentions. It only ranks and prints candidate sentences for manual or downstream extraction.
+
+### Populate graph
+
+```bash
+python populate_kg_v41.py
+```
+
+Prompts for a PMID (Enter = all articles with full text). Ensures graph tables exist, builds a protein lexicon from corpus contexts, then extracts compound–activity–target facts from quantitative candidate sentences and writes them into the knowledge graph (entities, mentions, relations, assertions, activities). Articles already covered by prior assertions are skipped.
 
 ## Outputs
 
