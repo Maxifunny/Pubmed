@@ -9,6 +9,7 @@ Pubmed is a Python toolkit for building reproducible biomedical literature corpo
 * [Full-Text Tools](#full-text-tools)
 * [Database](#database)
 * [Knowledge Graph](#knowledge-graph)
+* [Tests](#tests)
 * [Outputs](#outputs)
 * [License](#license)
 
@@ -18,6 +19,10 @@ To make sure that you are able to work on this repository you need to:
 1. Download the required libraries:
    ```bash
    pip install requests
+   ```
+   For the test suite only:
+   ```bash
+   pip install pytest
    ```
 2. Setup the .env file:
    ```bash
@@ -30,7 +35,7 @@ To make sure that you are able to work on this repository you need to:
     ```
     EMAIL=@example.com
     ```
-NCBI services expect a contact e-mail in request headers, so if there is a valid email the `get_env.py` loads the `.env` file into the process environment.
+NCBI services expect a contact e-mail in request headers, so if there is a valid email the `src/get_env.py` loads the `.env` file into the process environment.
 ## Installation
 
 1. Clone the repository:
@@ -45,7 +50,7 @@ NCBI services expect a contact e-mail in request headers, so if there is a valid
    python --version
    ```
    
-
+The source modules are under 'src/'. Run CLI commands from the repository root so 'pubmed.db','articles/', and '.env' resolve correctly.
 
 
 
@@ -54,24 +59,26 @@ NCBI services expect a contact e-mail in request headers, so if there is a valid
 
 | Module | Role |
 |--------|------|
-| `corpus.py` | User interactive corpus builder |
-| `pubmed.py` | Pubmed search and metadata fetching |
-| `pmc.py` | PMC full-text download|
-| `retry_failures.py` | Retrying the failed full-text downloads |
-| `rebuild_text.py` | Rebuilding `article.txt` from stored `article.xml` |
-| `database.py` | SQLite schema with article/search/failure functions, creates (`pubmed.db`) |
-| `sync_database.py` | Syncing local articles into the database |
-| `get_env.py` | `.env` loader |
-| `knowledge_graph_v41.py` | Knowledge-graph schema |
-| `extract_candidates_v41.py` | Candidate-sentence extraction for relation mining |
-| `populate_kg_v41.py` | Rule-based population of entities, relations, assertions, and activities |
+| `src/corpus.py` | User interactive corpus builder |
+| `src/pubmed.py` | Pubmed search and metadata fetching |
+| `src/pmc.py` | PMC full-text download|
+| `src/retry_failures.py` | Retrying the failed full-text downloads |
+| `src/rebuild_text.py` | Rebuilding `article.txt` from stored `article.xml` |
+| `src/database.py` | SQLite schema with article/search/failure functions, creates (`pubmed.db`) |
+| `src/sync_database.py` | Syncing local articles into the database |
+| `src/get_env.py` | `.env` loader |
+| `src/knowledge_graph_v41.py` | Knowledge-graph schema |
+| `src/extract_candidates_v41.py` | Candidate-sentence extraction for relation mining |
+| `src/populate_kg_v41.py` | Rule-based population of entities, relations, assertions, and activities |
+| `tests/` | Pytest suite |
+| `pytest.ini` | Pytest config (`pythonpath = src`) |
 
 ## Corpus Builder
 
 Execute the builder:
 
 ```bash
-python corpus.py
+python src/corpus.py
 ```
 
 User input:
@@ -94,13 +101,13 @@ Pipeline steps:
 ### Single-article download
 
 ```bash
-python pmc.py
+python src/pmc.py
 ```
 Prompts for a PMID and downloads full text when PMC access is available.
 ### Retry failed downloads
 
 ```bash
-python retry_failures.py
+python src/retry_failures.py
 ```
 
 Revisits failed records that still lack full text.
@@ -112,7 +119,7 @@ Revisits failed records that still lack full text.
 python rebuild_text.py
 ```
 
-`rebuild_text.py` regenerates `article.txt` from `article.xml` under `articles/PMC*/`.
+`src/rebuild_text.py` regenerates `article.txt` from `article.xml` under `articles/PMC*/`.
 
 #### Syncing Database
 
@@ -120,14 +127,14 @@ python rebuild_text.py
 ```bash
 python sync_database.py
 ```
-`sync_database.py` writes those texts back into `articles.full_text` in SQLite.
+`src/sync_database.py` writes those texts back into `articles.full_text` in SQLite.
 
 ## Database
 
 Initialize or inspect the article database:
 
 ```bash
-python database.py
+python src/database.py
 ```
 Creates tables if missing and prints counts (total articles, PMC-linked articles, full-text articles). Foreign keys are enabled on every connection.
 
@@ -140,7 +147,7 @@ Main tables:
 ### Schema
 
 ```bash
-python knowledge_graph_v41.py
+python src/knowledge_graph_v41.py
 ```
 
 Creates the graph tables in `pubmed.db` and prints entity/relation/assertion/activity counts.
@@ -154,7 +161,7 @@ Controlled vocabularies include entity types, relation types, and activity types
 ### Candidate sentences
 
 ```bash
-python extract_candidates_v41.py
+python src/extract_candidates_v41.py
 ```
 
 Scans a selected article's full text for drug-discovery cue phrases and activity mentions. It only ranks and prints candidate sentences for manual or downstream extraction.
@@ -162,10 +169,18 @@ Scans a selected article's full text for drug-discovery cue phrases and activity
 ### Populate graph
 
 ```bash
-python populate_kg_v41.py
+python src/populate_kg_v41.py
 ```
 
 Prompts for a PMID (Enter = all articles with full text). Ensures graph tables exist, builds a protein lexicon from corpus contexts, then extracts compound–activity–target facts from quantitative candidate sentences and writes them into the knowledge graph (entities, mentions, relations, assertions, activities). Articles already covered by prior assertions are skipped.
+## Tests
+From the repository root:
+
+```bash
+python -m pytest
+```
+`pytest.ini` sets `pythonpath = src` to let the test suite resolve modules under src/. Pytests is needed only for running tests, not for using the toolkit. 
+
 
 ## Outputs
 
